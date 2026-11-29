@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "API key created";
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-10 col-lg-7">
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-1">API key created</h2>
+                <p class="text-secondary small mb-4">
+                    Copy this key now. For security only a hash is stored, so it will not be shown again.
+                </p>
+
+                <pre id="new-key" class="font-monospace p-3 mb-3">@ViewBag.NewKey</pre>
+
+                <div class="d-flex gap-2 align-items-center">
+                    <button type="button" id="copy-key" class="btn btn-harbor btn-sm">Copy key</button>
+                    <a class="btn btn-secondary btn-sm" asp-action="Index" asp-route-projectId="@ViewBag.ProjectId">Back to API keys</a>
+                    <span id="copy-msg" class="small text-secondary"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/apikeys.js" asp-append-version="true"></script>
+}

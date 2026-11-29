@@ -1,0 +1,47 @@
+﻿@model HookHarbor.Models.WebEndpoint
+@{
+    ViewData["Title"] = "Edit endpoint";
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-4">Edit endpoint</h2>
+
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="auth-error mb-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-secondary" asp-for="Url">Endpoint URL</label>
+                        <input class="form-control font-monospace" asp-for="Url" />
+                        <span asp-validation-for="Url" class="field-validation-error small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-secondary" asp-for="EventTypes">Event Types</label>
+                        <input class="form-control font-monospace" asp-for="EventTypes" />
+                        <div class="form-text text-muted small">Separate multiple event types with commas.</div>
+                        <span asp-validation-for="EventTypes" class="field-validation-error small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small text-secondary">Signing Secret</label>
+                        <input class="form-control font-monospace" value="@Model.SigningSecret" readonly />
+                        <div class="form-text text-muted small">Used to sign every delivery. It cannot be changed.</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <a class="btn btn-secondary" asp-action="Index" asp-route-projectId="@Model.ProjectId">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

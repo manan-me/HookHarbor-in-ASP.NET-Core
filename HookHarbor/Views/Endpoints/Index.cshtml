@@ -1,0 +1,67 @@
+﻿@model IEnumerable<HookHarbor.Models.WebEndpoint>
+@{
+    ViewData["Title"] = "Webhook Endpoints";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a class="small text-secondary" asp-controller="Projects" asp-action="Index">Projects</a>
+        <span class="text-muted small">/</span>
+        <span class="small">@ViewBag.ProjectName</span>
+        <h2 class="h4 mt-1 mb-0">Webhook Endpoints</h2>
+    </div>
+    <a class="btn btn-primary btn-sm" asp-action="Create" asp-route-projectId="@ViewBag.ProjectId">Add endpoint</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card">
+        <div class="card-body p-4 text-secondary">No endpoints yet. Add the URL where events should be delivered.</div>
+    </div>
+}
+else
+{
+    <div class="card" id="endpoints-card" data-toggle-url="@Url.Action("Toggle", "Endpoints")">
+        <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>URL</th>
+                        <th>Event Types</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model)
+                    {
+                        <tr>
+                            <td class="font-monospace">@e.Url</td>
+                            <td class="font-monospace">@e.EventTypes</td>
+                            <td class="font-monospace">
+                                <button type="button" class="toggle-btn" title="Click to enable or disable"
+                                        data-id="@e.Id" data-enabled="@e.IsEnabled.ToString().ToLower()">
+                                    <hh-status enabled="@e.IsEnabled" />
+                                </button>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-secondary btn-sm" asp-action="Edit" asp-route-id="@e.Id">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@e.Id" asp-route-projectId="@ViewBag.ProjectId"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this endpoint?');">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/endpoints.js" asp-append-version="true"></script>
+}

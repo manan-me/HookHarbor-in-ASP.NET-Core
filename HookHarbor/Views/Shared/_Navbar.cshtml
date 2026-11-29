@@ -1,0 +1,17 @@
+﻿<nav class="navbar navbar-expand-md site-nav">
+    <div class="container">
+        <a class="navbar-brand brand text-white" asp-area="" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark"></span>HookHarbor
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav ms-auto align-items-md-center gap-md-2">
+                <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
+
+                <partial name="_AuthLinks" />
+
+        </div>
+    </div>
+</nav>

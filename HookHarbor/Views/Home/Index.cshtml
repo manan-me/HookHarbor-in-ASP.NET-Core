@@ -1,0 +1,124 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Hero -->
+<div class="row align-items-center py-4 g-4">
+    <div class="col-lg-6">
+        <h1 class="hero-title">Every event, safely delivered.</h1>
+        <p class="text-secondary mt-3">
+            Send an event to HookHarbor once. It is delivered to your endpoint with a signature,
+            retried when the endpoint is down, and recorded attempt by attempt.
+        </p>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="hero-actions d-flex gap-2">
+                <a class="btn btn-primary btn-cta" asp-controller="Projects" asp-action="Index">
+                    <span class="cta-mark"></span>Go to Projects
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="hero-actions d-flex gap-2">
+                <a class="btn btn-primary btn-cta" asp-area="Identity" asp-page="/Account/Register">
+                    <span class="cta-mark"></span>Create account
+                </a>
+                <a class="btn btn-secondary" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+            </div>
+        }
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <p class="mono small mb-2">order.created <span class="text-muted">evt_1042</span></p>
+                <table class="table mono small mb-0">
+                    <tbody>
+                        <tr><td><span class="led fault"></span> Attempt 1</td><td>503 Failed</td><td>212 ms</td></tr>
+                        <tr><td><span class="led warn"></span> Retry in 30 s</td><td>Pending</td><td>-</td></tr>
+                        <tr><td><span class="led fault"></span> Attempt 2</td><td>Timeout</td><td>5000 ms</td></tr>
+                        <tr><td><span class="led ok"></span> Attempt 3</td><td>200 OK</td><td>138 ms</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Problem and how it works -->
+<div class="row g-4 py-4">
+    <div class="col-lg-5">
+        <h2 class="h4">The problem</h2>
+        <p class="text-secondary">
+            A food-ordering app tells a restaurant system "new order received", but the restaurant
+            system is offline for two minutes. The order never reaches the kitchen.
+        </p>
+        <p class="text-secondary">
+            Every developer then builds retry logic, duplicate protection and logging by hand.
+            HookHarbor provides this as a ready-to-use service.
+        </p>
+    </div>
+    <div class="col-lg-7">
+        <h2 class="h4">How it works</h2>
+        <ol class="text-secondary">
+            <li>Your app sends an event to the HookHarbor API with an API key.</li>
+            <li>HookHarbor validates it, rejects duplicates, and saves the event and its delivery jobs in one transaction.</li>
+            <li>A background worker sends each delivery to your endpoint with a signature header and a timeout.</li>
+            <li>If the endpoint fails, it retries after increasing delays. After the maximum attempts, the delivery moves to the Failed List.</li>
+            <li>You see every attempt on the dashboard and can use Retry Delivery on a failed one.</li>
+        </ol>
+    </div>
+</div>
+
+<!-- Features -->
+<h2 class="h4 mb-3">What you get</h2>
+<div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h6">Projects and API keys</h3>
+                <p class="text-secondary small mb-0">Create projects and generate keys. Keys are stored hashed and can be revoked.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h6">Webhook Endpoints</h3>
+                <p class="text-secondary small mb-0">Add, edit, enable, disable and delete endpoints. Choose which event types each one receives.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h6">Duplicate protection</h3>
+                <p class="text-secondary small mb-0">Send an idempotency key and the same event is delivered only once.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h6">Signed requests</h3>
+                <p class="text-secondary small mb-0">Every request carries an HMAC-SHA256 signature made with the endpoint's secret.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h6">Retries and Failed List</h3>
+                <p class="text-secondary small mb-0">Increasing delays between attempts, up to a maximum, then the Failed List.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h6">Delivery Logs</h3>
+                <p class="text-secondary small mb-0">Request, response, status code and latency for every attempt, with search and filters.</p>
+            </div>
+        </div>
+    </div>
+</div>
