@@ -33,6 +33,8 @@ namespace HookHarbor.Controllers
             ViewBag.ProjectId = project.Id;
             ViewBag.ProjectName = project.Name;
 
+            HttpContext.Session.SetInt32("CurrentProjectId", project.Id);
+
             var keys = await _apiKeys.GetByProjectAsync(projectId, UserId);
             return View(keys);
         }

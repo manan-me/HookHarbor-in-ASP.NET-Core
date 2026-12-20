@@ -1,0 +1,97 @@
+﻿@{
+    ViewData["Title"] = "API Documentation";
+    var baseUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-lg-9">
+
+        <h2 class="h4 mb-1">API Documentation</h2>
+        <p class="text-secondary mb-4">
+            Send an event to HookHarbor with one request. It is stored and queued for delivery
+            to every enabled endpoint in your project that subscribes to that event type.
+        </p>
+
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 mb-3">1. Get an API key</h3>
+                <p class="text-secondary small mb-0">
+                    Create a project, open <span class="font-monospace">API Keys</span> and click Create API key.
+                    The full key is shown once, so copy it right away.
+                </p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 mb-3">2. Send an event</h3>
+                <p class="font-monospace mb-3">POST @baseUrl/api/events</p>
+
+                <table class="table mb-3">
+                    <thead>
+                        <tr><th>Header</th><th>Required</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="font-monospace">X-Api-Key</td><td>Yes</td><td>Your project API key.</td></tr>
+                        <tr><td class="font-monospace">Idempotency-Key</td><td>Yes</td><td>A unique id for this event (max 100 characters).</td></tr>
+                        <tr><td class="font-monospace">Content-Type</td><td>Yes</td><td>application/json</td></tr>
+                    </tbody>
+                </table>
+
+                <table class="table mb-0">
+                    <thead>
+                        <tr><th>Body field</th><th>Required</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="font-monospace">eventType</td><td>Yes</td><td>Event name, for example order.created (max 100 characters).</td></tr>
+                        <tr><td class="font-monospace">payload</td><td>Yes</td><td>Any JSON object or array. It is delivered as it is.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 mb-3">3. Example request</h3>
+<pre class="p-3 mb-3 font-monospace">curl -X POST @baseUrl/api/events \
+  -H "Content-Type: application/json" \
+  -H "X-Api-Key: YOUR_API_KEY" \
+  -H "Idempotency-Key: order-101-created" \
+  -d '{ "eventType": "order.created", "payload": { "orderId": 101, "total": 2500 } }'</pre>
+
+                <p class="text-secondary small mb-2">Example response:</p>
+<pre class="p-3 mb-0 font-monospace">HTTP 202 Accepted
+{ "eventId": 15, "deliveries": 2 }</pre>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 mb-3">4. Responses</h3>
+                <table class="table mb-0">
+                    <thead>
+                        <tr><th>Status</th><th>Meaning</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="font-monospace">202 Accepted</td><td>Event stored. <span class="font-monospace">deliveries</span> is the number of endpoints it was queued for (can be 0).</td></tr>
+                        <tr><td class="font-monospace">200 OK</td><td>Duplicate. This Idempotency-Key was already used, so nothing new is created and the old event id is returned.</td></tr>
+                        <tr><td class="font-monospace">400 Bad Request</td><td>Missing or invalid body, or missing Idempotency-Key.</td></tr>
+                        <tr><td class="font-monospace">401 Unauthorized</td><td>Missing, wrong or revoked API key.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <h3 class="h6 mb-3">Good to know</h3>
+                <ul class="text-secondary small mb-0">
+                    <li>The Idempotency-Key only needs to be unique inside your project.</li>
+                    <li>Send the same Idempotency-Key again to safely retry a request. The event is not duplicated.</li>
+                    <li>An event type is matched against the Event Types you set on each endpoint.</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</div>

@@ -1,5 +1,6 @@
-﻿using HookHarbor.Models;
-using Dapper;
+﻿using Dapper;
+using HookHarbor.Areas.Admin.Models;
+using HookHarbor.Models;
 using Microsoft.Data.SqlClient;
 
 namespace HookHarbor.Repositories
@@ -49,6 +50,22 @@ namespace HookHarbor.Repositories
             string query = "UPDATE Projects SET Name = @Name WHERE Id = @Id AND UserId = @UserId";
             int result = await connection.ExecuteAsync(query, project);
             return result > 0;
+        }
+
+
+
+        public async Task<IEnumerable<AdminProjectViewModel>> GetAllWithOwnerAsync()
+        {
+            const string sql = @"
+        SELECT p.Id, p.Name, p.CreatedAt, u.Email AS OwnerEmail,
+               (SELECT COUNT(*) FROM Endpoints e WHERE e.ProjectId = p.Id) AS EndpointCount,
+               (SELECT COUNT(*) FROM ApiKeys a WHERE a.ProjectId = p.Id) AS ApiKeyCount
+        FROM Projects p
+        INNER JOIN AspNetUsers u ON u.Id = p.UserId
+        ORDER BY p.CreatedAt DESC";
+
+            using var connection = new SqlConnection(_connectionString);
+            return await connection.QueryAsync<AdminProjectViewModel>(sql);
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using HookHarbor.Models;
+using HookHarbor.Areas.Admin.Models;
 
 namespace HookHarbor.Repositories
 {
@@ -12,6 +13,10 @@ namespace HookHarbor.Repositories
         new Task<bool> UpdateAsync(Project project);
 
         Task<bool> DeleteAsync(int id, string userId);
+
+
+        Task<IEnumerable<AdminProjectViewModel>> GetAllWithOwnerAsync();
+
 
 
     }

@@ -1,0 +1,46 @@
+﻿@model IEnumerable<HookHarbor.Areas.Admin.Models.AdminProjectViewModel>
+@{
+    ViewData["Title"] = "All Projects";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title mb-0">All Projects</h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Project Name</th>
+                    <th>Owner Email</th>
+                    <th>Endpoints</th>
+                    <th>API Keys</th>
+                    <th>Created At</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-3">No projects found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var project in Model)
+                    {
+                        <tr>
+                            <td>@project.Id</td>
+                            <td>@project.Name</td>
+                            <td>@project.OwnerEmail</td>
+                            <td>@project.EndpointCount</td>
+                            <td>@project.ApiKeyCount</td>
+                            <td>@project.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

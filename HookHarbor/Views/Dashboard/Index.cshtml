@@ -1,0 +1,95 @@
+﻿@model HookHarbor.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    int eventsLast7Days = Model.DailyVolume.Sum(x => x.Count);
+    int maxCount = Model.DailyVolume.Any() ? Model.DailyVolume.Max(x => x.Count) : 0;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Dashboard</h2>
+        <span class="text-muted small font-monospace">UTC &middot; @Model.Pending pending</span>
+    </div>
+
+    <!-- 4 Stat Cards in hairline grid -->
+    <div class="card mb-4 overflow-hidden" style="border-radius: 4px;">
+        <div class="row g-0">
+            <div class="col-6 col-md-3 p-3 border-end border-bottom border-md-bottom-0">
+                <div class="text-muted small mb-1">Success Rate</div>
+                <div class="fs-3 fw-semibold font-monospace" style="font-variant-numeric: tabular-nums;">
+                    @(Model.SuccessRate.HasValue ? $"{Model.SuccessRate.Value:0.0}%" : "—")
+                </div>
+                <div class="text-muted small font-monospace">
+                    @Model.Delivered delivered &middot; @Model.Failed failed
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3 p-3 border-md-end border-bottom border-md-bottom-0">
+                <div class="text-muted small mb-1">Failed</div>
+                <div class="fs-3 fw-semibold font-monospace" style="font-variant-numeric: tabular-nums;">
+                    <a asp-controller="Deliveries" asp-action="Failed"
+                       class="text-decoration-none @(Model.Failed > 0 ? "text-danger" : "text-reset")">
+                        @Model.Failed
+                    </a>
+                </div>
+                <a asp-controller="Deliveries" asp-action="Failed" class="small text-muted text-decoration-none">
+                    View Failed List &rarr;
+                </a>
+            </div>
+
+            <div class="col-6 col-md-3 p-3 border-end">
+                <div class="text-muted small mb-1">Avg Latency (2xx)</div>
+                <div class="fs-3 fw-semibold font-monospace" style="font-variant-numeric: tabular-nums;">
+                    @(Model.AvgLatencyMs.HasValue ? $"{Model.AvgLatencyMs.Value:0.#} ms" : "—")
+                </div>
+                <div class="text-muted small">Successful attempts only</div>
+            </div>
+
+            <div class="col-6 col-md-3 p-3">
+                <div class="text-muted small mb-1">Events (7 days)</div>
+                <div class="fs-3 fw-semibold font-monospace" style="font-variant-numeric: tabular-nums;">
+                    @eventsLast7Days
+                </div>
+                <div class="text-muted small font-monospace">@Model.TotalEvents total all-time</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pure CSS Event Volume Chart (7 Days) -->
+    <div class="card" style="border-radius: 4px;">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Event Volume (Last 7 Days, UTC)</span>
+            <span class="text-muted small font-monospace">@eventsLast7Days events</span>
+        </div>
+        <div class="card-body">
+            @if (eventsLast7Days == 0)
+            {
+                <div class="text-center text-muted py-5">
+                    No events in the last 7 days. Send a webhook event to see volume here.
+                </div>
+            }
+            else
+            {
+                <div class="d-flex align-items-end justify-content-between gap-2 pt-3" style="height: 220px;">
+                    @foreach (var day in Model.DailyVolume)
+                    {
+                        double heightPct = maxCount > 0 ? (double)day.Count / maxCount * 100 : 0;
+                        <div class="d-flex flex-column align-items-center flex-fill h-100 justify-content-end">
+                            <span class="small font-monospace text-muted mb-1" style="font-variant-numeric: tabular-nums;">
+                                @day.Count
+                            </span>
+                            <div class="w-100 d-flex align-items-end justify-content-center" style="height: 150px;">
+                                <div title="@day.Date.ToString("yyyy-MM-dd"): @day.Count events"
+                                     style="width: 60%; max-width: 48px; height: @(day.Count > 0 ? Math.Max(heightPct, 4).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "0")%; background-color: #d4d4d8; border-radius: 4px 4px 0 0; min-height: @(day.Count > 0 ? "4px" : "2px"); opacity: @(day.Count > 0 ? "1" : "0.25");">
+                                </div>
+                            </div>
+                            <span class="small font-monospace text-muted mt-2">
+                                @day.Date.ToString("MMM dd")
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

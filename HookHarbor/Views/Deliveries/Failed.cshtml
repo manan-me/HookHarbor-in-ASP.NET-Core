@@ -1,0 +1,113 @@
+﻿@model IEnumerable<HookHarbor.Models.FailedDeliveryDto>
+@{
+    ViewData["Title"] = "Failed List";
+}
+
+<div class="container py-4">
+    <h2 class="mb-3">Failed List</h2>
+
+    <div id="replayMessage" class="alert alert-success d-none py-2" role="alert" style="border-radius: 4px;"></div>
+
+    <form id="antiForgeryForm" class="d-none">
+        @Html.AntiForgeryToken()
+    </form>
+
+    <div class="card" style="border-radius: 4px;">
+        <div class="card-header">Failed Deliveries</div>
+        <div class="card-body table-responsive p-0">
+            <table class="table table-hover align-middle mb-0" id="failedTable">
+                <thead>
+                    <tr>
+                        <th>Event Type</th>
+                        <th>Endpoint URL</th>
+                        <th>Attempts</th>
+                        <th>Last Status Code</th>
+                        <th>Last Attempt Time (UTC)</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr id="emptyRow">
+                            <td colspan="6" class="text-center text-muted py-3">No failed deliveries.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr id="delivery-row-@item.DeliveryId">
+                                <td><code>@item.EventType</code></td>
+                                <td class="text-break">@item.EndpointUrl</td>
+                                <td>@item.AttemptCount</td>
+                                <td>@(item.LastStatusCode?.ToString() ?? "Timeout / Error")</td>
+                                <td class="text-nowrap">@(item.LastAttemptAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+                                <td class="text-end">
+                                    <button type="button"
+                                            class="btn btn-sm btn-primary replay-btn"
+                                            data-id="@item.DeliveryId"
+                                            style="border-radius: 4px;">
+                                        Replay
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const msgBox = document.getElementById("replayMessage");
+            const tokenInput = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]');
+            const token = tokenInput ? tokenInput.value : "";
+
+            function showMessage(text, isError) {
+                msgBox.textContent = text;
+                msgBox.classList.remove("d-none", "alert-success", "alert-danger");
+                msgBox.classList.add(isError ? "alert-danger" : "alert-success");
+            }
+
+            document.querySelectorAll(".replay-btn").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                    const id = btn.dataset.id;
+                    btn.disabled = true;
+
+                    try {
+                        const response = await fetch(`/Deliveries/Replay/${id}`, {
+                            method: "POST",
+                            headers: {
+                                "RequestVerificationToken": token
+                            }
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            const row = document.getElementById(`delivery-row-${id}`);
+                            if (row) row.remove();
+
+                            showMessage("Delivery queued for replay.", false);
+
+                            const remaining = document.querySelectorAll("#failedTable tbody tr").length;
+                            if (remaining === 0) {
+                                const tbody = document.querySelector("#failedTable tbody");
+                                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">No failed deliveries.</td></tr>';
+                            }
+                        } else {
+                            showMessage("Could not replay this delivery.", true);
+                            btn.disabled = false;
+                        }
+                    } catch {
+                        showMessage("Network error while replaying delivery.", true);
+                        btn.disabled = false;
+                    }
+                });
+            });
+        })();
+    </script>
+}

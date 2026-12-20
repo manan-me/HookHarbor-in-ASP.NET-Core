@@ -12,8 +12,23 @@ builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<IWebEndpointRepository, WebEndpointRepository>();
 builder.Services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
 builder.Services.AddScoped<IEventRepository, EventRepository>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddSingleton<HookHarbor.Services.TestReceiverState>();
+builder.Services.AddScoped<IDeliveryRepository, DeliveryRepository>();
+builder.Services.AddHttpClient();
+builder.Services.AddHostedService<HookHarbor.Services.DeliveryWorker>();
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<HookHarbor.Services.DashboardService>();
 
 
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 
 ////cookie authentication
@@ -75,6 +90,14 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseSession();
+
+
+
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Admin}/{action=Index}/{id?}");
 
 
 

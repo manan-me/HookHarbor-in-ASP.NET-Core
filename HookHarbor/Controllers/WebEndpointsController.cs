@@ -32,6 +32,7 @@ namespace HookHarbor.Controllers
             }
             ViewBag.ProjectId = project.Id;
             ViewBag.ProjectName = project.Name;
+            HttpContext.Session.SetInt32("CurrentProjectId", project.Id);
             return View(await  _endpoints.GetByProjectAsync(project.Id,UserId));
         }
 

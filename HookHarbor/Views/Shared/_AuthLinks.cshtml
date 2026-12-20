@@ -1,6 +1,18 @@
 ﻿@if (User.Identity?.IsAuthenticated == true)
 {
     <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Projects" asp-action="Index">Projects</a></li>
+
+
+    //viewComponnent
+    @await Component.InvokeAsync("CurrentProject")
+
+
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+    </li>
+
+
+
     <li class="nav-item"><span class="nav-link font-monospace">@User.Identity.Name</span></li>
     <li class="nav-item">
         <form asp-area="Identity" asp-page="/Account/Logout"
@@ -9,6 +21,19 @@
             <button type="submit" class="btn btn-secondary btn-sm ms-md-2">Log out</button>
         </form>
     </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="TestReceiver" asp-action="Index">Test Receiver</a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Deliveries" asp-action="Failed">Failed List</a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Logs" asp-action="Index">Delivery Logs</a>
+    </li>
+
+
 }
 else
 {

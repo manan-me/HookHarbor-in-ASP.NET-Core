@@ -1,0 +1,47 @@
+﻿@model HookHarbor.Areas.Admin.Models.AdminSummaryViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h4 class="mb-3">System summary</h4>
+<div class="row">
+    <div class="col-lg-3 col-6">
+        <div class="small-box text-bg-primary">
+            <div class="inner"><h3>@Model.TotalUsers</h3><p>Users</p></div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-6">
+        <div class="small-box text-bg-secondary">
+            <div class="inner"><h3>@Model.TotalProjects</h3><p>Projects</p></div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-6">
+        <div class="small-box text-bg-info">
+            <div class="inner"><h3>@Model.TotalEndpoints</h3><p>Endpoints</p></div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-6">
+        <div class="small-box text-bg-dark">
+            <div class="inner"><h3>@Model.TotalEvents</h3><p>Events received</p></div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3 mt-2">Delivery summary</h4>
+<div class="row">
+    <div class="col-lg-4 col-6">
+        <div class="small-box text-bg-warning">
+            <div class="inner"><h3>@Model.PendingDeliveries</h3><p>Pending</p></div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-6">
+        <div class="small-box text-bg-success">
+            <div class="inner"><h3>@Model.DeliveredDeliveries</h3><p>Delivered</p></div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-6">
+        <div class="small-box text-bg-danger">
+            <div class="inner"><h3>@Model.FailedDeliveries</h3><p>Failed</p></div>
+        </div>
+    </div>
+</div>

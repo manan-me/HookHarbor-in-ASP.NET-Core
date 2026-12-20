@@ -1,0 +1,105 @@
+﻿@model HookHarbor.Services.TestReceiverState
+@{
+    ViewData["Title"] = "Test Receiver";
+    var hookUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/test-receiver/hook";
+    var recent = Model.GetRecent();
+}
+
+<div class="container py-4">
+    <h2 class="mb-3">Test Receiver</h2>
+
+    <!-- Hook URL Box -->
+    <div class="card mb-4" style="border-radius: 4px;">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Hook URL</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyHookUrl(this)">Copy</button>
+        </div>
+        <div class="card-body">
+            <pre id="hookUrlBox" class="mb-0 p-2 border" style="border-radius: 4px;">@hookUrl</pre>
+        </div>
+    </div>
+
+    <!-- Controls Form -->
+    <div class="card mb-4" style="border-radius: 4px;">
+        <div class="card-header">Receiver Settings</div>
+        <div class="card-body">
+            <form asp-controller="TestReceiver" asp-action="SetState" method="post" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="isOn" class="form-label">Status</label>
+                    <select id="isOn" name="isOn" class="form-select" style="border-radius: 4px;">
+                        <option value="true" selected="@Model.IsOn">ON (200 OK)</option>
+                        <option value="false" selected="@(!Model.IsOn)">OFF (503 Service Unavailable)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="delaySeconds" class="form-label">Delay (0 – 30 seconds)</label>
+                    <input type="number" id="delaySeconds" name="delaySeconds" class="form-control"
+                           min="0" max="30" value="@Model.DelaySeconds" style="border-radius: 4px;" />
+                </div>
+
+                <div class="col-md-4">
+                    <label for="signingSecret" class="form-label">Signing Secret (optional)</label>
+                    <input type="text" id="signingSecret" name="signingSecret" class="form-control"
+                           value="@Model.SigningSecret" placeholder="Leave blank to skip check" style="border-radius: 4px;" />
+                </div>
+
+
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary" style="border-radius: 4px;">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recent Requests Table -->
+    <div class="card" style="border-radius: 4px;">
+        <div class="card-header">Recent Requests (Last 10)</div>
+        <div class="card-body table-responsive p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Time (UTC)</th>
+                        <th>Signature</th>
+                        <th>Body Preview</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!recent.Any())
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-3">No requests received yet.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var req in recent)
+                        {
+                            var bodyPreview = req.Body.Length > 120
+                            ? req.Body.Substring(0, 120) + "..."
+                            : req.Body;
+                            <tr>
+                                <td class="text-nowrap">@req.ReceivedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td><code>@req.Signature</code></td>
+                                <td><code class="text-break">@bodyPreview</code></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyHookUrl(btn) {
+            const text = document.getElementById("hookUrlBox").innerText.trim();
+            navigator.clipboard.writeText(text).then(() => {
+                const old = btn.innerText;
+                btn.innerText = "Copied";
+                setTimeout(() => btn.innerText = old, 1500);
+            });
+        }
+    </script>
+}

@@ -1,0 +1,100 @@
+﻿@model List<HookHarbor.Areas.Admin.Models.AdminUserViewModel>
+@{
+    ViewData["Title"] = "Users Management";
+}
+
+<style>
+    .led {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 6px;
+    }
+    .led.ok {
+        background-color: #198754;
+    }
+    .led.fault {
+        background-color: #dc3545;
+    }
+</style>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title mb-0">Registered Users</h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>
+                            @user.Email
+                            @if (user.IsCurrentUser)
+                            {
+                                <span class="badge bg-secondary ms-1">You</span>
+                            }
+                        </td>
+                        <td>@user.Roles</td>
+                        <td>
+                            @if (user.IsDisabled)
+                            {
+                                <span class="led fault"></span>
+                        
+                                <span>Disabled</span>
+                            }
+                            else
+                            {
+                                <span class="led ok"></span>
+                        
+                                <span>Active</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (user.IsCurrentUser)
+                            {
+                                <span class="text-muted small">Cannot disable self</span>
+                            }
+                            else if (user.IsDisabled)
+                            {
+                                <form asp-area="Admin" asp-controller="Admin" asp-action="EnableUser" asp-route-id="@user.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Enable</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-area="Admin" asp-controller="Admin" asp-action="DisableUser" asp-route-id="@user.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger">Disable</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
