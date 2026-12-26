@@ -32,3 +32,5 @@ ASP.NET Core MVC (.NET 8), Razor Views, C#, Dapper, SQL Server, ASP.NET Core Ide
 ## Author
 
 Abdul Manan , PUCIT, University of the Punjab. Web Technologies course project.
+
+Database scripts are in HookHarbor/HookHarbor.Database
