@@ -1,0 +1,230 @@
+﻿@model HookHarbor.Models.PagedResult<HookHarbor.Models.DeliveryLogRow>
+@{
+    ViewData["Title"] = "Delivery Logs";
+    var filter = ViewBag.Filter as HookHarbor.Models.DeliveryLogFilter ?? new HookHarbor.Models.DeliveryLogFilter();
+    var endpoints = ViewBag.Endpoints as List<HookHarbor.Models.EndpointOptionDto> ?? new();
+
+    int startItem = Model.TotalCount == 0 ? 0 : ((Model.Page - 1) * Model.PageSize) + 1;
+    int endItem = Math.Min(Model.Page * Model.PageSize, Model.TotalCount);
+
+    string fromVal = filter.From?.ToString("yyyy-MM-dd") ?? "";
+    string toVal = filter.To?.ToString("yyyy-MM-dd") ?? "";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Delivery Logs</h2>
+        <span class="text-muted small">Showing @startItem–@endItem of @Model.TotalCount</span>
+    </div>
+
+    <!-- Filter Bar (GET form so URL is shareable & refreshable) -->
+    <div class="card mb-4" style="border-radius: 4px;">
+        <div class="card-body">
+            <form method="get" asp-controller="Logs" asp-action="Index" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label for="Search" class="form-label small mb-1">Search</label>
+                    <input type="text" id="Search" name="Search" value="@filter.Search"
+                           class="form-control form-control-sm"
+                           placeholder="Event, URL, or Idempotency Key"
+                           style="border-radius: 4px;" />
+                </div>
+
+                <div class="col-md-2">
+                    <label for="Status" class="form-label small mb-1">Status</label>
+                    <select id="Status" name="Status" class="form-select form-select-sm" style="border-radius: 4px;">
+                        <option value="" selected="@(string.IsNullOrEmpty(filter.Status))">All</option>
+                        <option value="Delivered" selected="@(filter.Status == "Delivered")">Delivered</option>
+                        <option value="Pending" selected="@(filter.Status == "Pending")">Pending</option>
+                        <option value="Failed" selected="@(filter.Status == "Failed")">Failed</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="EndpointId" class="form-label small mb-1">Endpoint</label>
+                    <select id="EndpointId" name="EndpointId" class="form-select form-select-sm" style="border-radius: 4px;">
+                        <option value="">All Endpoints</option>
+                        @foreach (var ep in endpoints)
+                        {
+                            <option value="@ep.Id" selected="@(filter.EndpointId == ep.Id)">@ep.Url</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="From" class="form-label small mb-1">From</label>
+                    <input type="date" id="From" name="From" value="@fromVal"
+                           class="form-control form-control-sm" style="border-radius: 4px;" />
+                </div>
+
+                <div class="col-md-2">
+                    <label for="To" class="form-label small mb-1">To</label>
+                    <input type="date" id="To" name="To" value="@toVal"
+                           class="form-control form-control-sm" style="border-radius: 4px;" />
+                </div>
+
+                <div class="col-md-1 d-flex gap-1">
+                    <button type="submit" class="btn btn-sm btn-primary w-100" style="border-radius: 4px;">Apply</button>
+                </div>
+
+                <div class="col-12 d-flex justify-content-end">
+                    <a asp-controller="Logs" asp-action="Index" class="btn btn-sm btn-outline-secondary" style="border-radius: 4px;">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="card" style="border-radius: 4px;">
+        <div class="card-body table-responsive p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Event Type</th>
+                        <th>Endpoint</th>
+                        <th>Status</th>
+                        <th>Attempts</th>
+                        <th>Last Status</th>
+                        <th>Last Latency</th>
+                        <th>Created At</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                No deliveries match your current filters.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var row in Model.Items)
+                        {
+                            var dotColor = row.Status switch
+                            {
+                                "Delivered" => "#22c55e",
+                                "Failed" => "#ef4444",
+                                _ => "#f59e0b"
+                            };
+                            <tr data-delivery-id="@row.DeliveryId">
+                                <td><code>@row.EventType</code></td>
+                                <td class="text-break small">@row.EndpointUrl</td>
+                                <td class="delivery-status">
+                                    <span class="badge border font-monospace d-inline-flex align-items-center gap-1"
+                                          style="border-radius: 4px;">
+                                        <span class="status-dot" style="width: 7px; height: 7px; border-radius: 50%; background-color: @dotColor; display: inline-block;"></span>
+                                        <span class="status-text">@row.Status</span>
+                                    </span>
+                                </td>
+                                <td class="font-monospace delivery-attempts">@row.AttemptCount</td>
+                                <td class="font-monospace delivery-code">@(row.LastStatusCode?.ToString() ?? (row.AttemptCount > 0 ? "Timeout" : "-"))</td>
+                                <td class="font-monospace delivery-latency">@(row.LastLatencyMs.HasValue ? $"{row.LastLatencyMs} ms" : "-")</td>
+                                <td class="text-nowrap small">
+                                    <time class="local-time" datetime="@row.CreatedAt.ToString("O")">
+                                        @row.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss") UTC
+                                    </time>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-controller="Logs" asp-action="Details" asp-route-id="@row.DeliveryId"
+                                       class="btn btn-sm btn-outline-secondary" style="border-radius: 4px;">
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination (preserves all filters via asp-route-*) -->
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-3 d-flex justify-content-between align-items-center" aria-label="Delivery logs pagination">
+            <span class="text-muted small">Page @Model.Page of @Model.TotalPages</span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                    <a class="page-link" style="border-radius: 4px;"
+                       asp-controller="Logs" asp-action="Index"
+                       asp-route-Search="@filter.Search"
+                       asp-route-Status="@filter.Status"
+                       asp-route-EndpointId="@filter.EndpointId"
+                       asp-route-From="@fromVal"
+                       asp-route-To="@toVal"
+                       asp-route-Page="@(Model.Page - 1)">Previous</a>
+                </li>
+
+                @for (int p = 1; p <= Model.TotalPages; p++)
+                {
+                    <li class="page-item @(p == Model.Page ? "active" : "")">
+                        <a class="page-link" style="border-radius: 4px;"
+                           asp-controller="Logs" asp-action="Index"
+                           asp-route-Search="@filter.Search"
+                           asp-route-Status="@filter.Status"
+                           asp-route-EndpointId="@filter.EndpointId"
+                           asp-route-From="@fromVal"
+                           asp-route-To="@toVal"
+                           asp-route-Page="@p">@p</a>
+                    </li>
+                }
+
+                <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                    <a class="page-link" style="border-radius: 4px;"
+                       asp-controller="Logs" asp-action="Index"
+                       asp-route-Search="@filter.Search"
+                       asp-route-Status="@filter.Status"
+                       asp-route-EndpointId="@filter.EndpointId"
+                       asp-route-From="@fromVal"
+                       asp-route-To="@toVal"
+                       asp-route-Page="@(Model.Page + 1)">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
+
+
+@section Scripts {
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
+    <script>
+        (function () {
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/hubs/deliveries")
+                .withAutomaticReconnect()
+                .build();
+
+            function getDotColor(status) {
+                if (status === "Delivered") return "#22c55e";
+                if (status === "Failed") return "#ef4444";
+                return "#f59e0b";
+            }
+
+            connection.on("DeliveryUpdated", d => {
+                const row = document.querySelector(`tr[data-delivery-id="${d.deliveryId}"]`);
+                if (!row) return; // Ignore if this delivery isn't on the current page
+
+                const statusText = row.querySelector(".status-text");
+                const statusDot = row.querySelector(".status-dot");
+                const attemptsCell = row.querySelector(".delivery-attempts");
+                const codeCell = row.querySelector(".delivery-code");
+                const latencyCell = row.querySelector(".delivery-latency");
+
+                if (statusText) statusText.textContent = d.status;
+                if (statusDot) statusDot.style.backgroundColor = getDotColor(d.status);
+                if (attemptsCell) attemptsCell.textContent = d.attemptCount;
+                if (codeCell) codeCell.textContent = d.lastStatusCode != null ? d.lastStatusCode : "Timeout";
+                if (latencyCell) latencyCell.textContent = d.latencyMs != null ? `${d.latencyMs} ms` : "-";
+
+                row.classList.add("row-flash");
+                setTimeout(() => row.classList.remove("row-flash"), 140);
+            });
+
+            connection.start().catch(err => console.error("SignalR connection error:", err));
+        })();
+    </script>
+}
+

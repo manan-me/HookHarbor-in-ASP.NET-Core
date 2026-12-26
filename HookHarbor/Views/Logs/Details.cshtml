@@ -1,0 +1,196 @@
+﻿@model HookHarbor.Models.DeliveryLogDetails
+@{
+    ViewData["Title"] = $"Delivery #{Model.DeliveryId}";
+    var dotColor = Model.Status switch
+    {
+        "Delivered" => "#22c55e",
+        "Failed" => "#ef4444",
+        _ => "#f59e0b"
+    };
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <a asp-controller="Logs" asp-action="Index" class="text-muted small text-decoration-none">&larr; Back to Delivery Logs</a>
+            <h2 class="mb-0 mt-1">Delivery #@Model.DeliveryId</h2>
+        </div>
+
+        @if (Model.Status == "Failed")
+        {
+            <div>
+                <form id="antiForgeryForm" class="d-none">
+                    @Html.AntiForgeryToken()
+                </form>
+                <button type="button" id="replayBtn" class="btn btn-sm btn-primary"
+                        data-id="@Model.DeliveryId" style="border-radius: 4px;">
+                    Replay Delivery
+                </button>
+            </div>
+        }
+    </div>
+
+    <div id="replayMessage" class="alert d-none py-2" role="alert" style="border-radius: 4px;"></div>
+
+    <!-- Summary Header -->
+    <div class="card mb-4" style="border-radius: 4px;">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="text-muted small">Event Type</div>
+                    <div class="font-monospace">@Model.EventType</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small">Status</div>
+                    <div>
+                        <span id="statusBadge" class="badge border font-monospace d-inline-flex align-items-center gap-1"
+                              style="border-radius: 4px;">
+                            <span style="width: 7px; height: 7px; border-radius: 50%; background-color: @dotColor; display: inline-block;"></span>
+                            @Model.Status
+                        </span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="text-muted small">Attempts</div>
+                    <div class="font-monospace">@Model.AttemptCount</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted small">Created At</div>
+                    <div class="font-monospace small">
+                        <time class="local-time" datetime="@Model.CreatedAt.ToString("O")">
+                            @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss") UTC
+                        </time>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="text-muted small">Endpoint URL</div>
+                    <div class="font-monospace text-break small">@Model.EndpointUrl</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted small">Idempotency Key</div>
+                    <div class="font-monospace small">@(Model.IdempotencyKey ?? "-")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payload Inspector (Always Razor-encoded @Model.Payload — NEVER Html.Raw) -->
+    <div class="card mb-4" style="border-radius: 4px;">
+        <div class="card-header">Payload Inspector</div>
+        <div class="card-body">
+            <pre class="mb-0 p-3 border font-monospace small"
+                 style="border-radius: 4px; background-color: rgba(0, 0, 0, 0.35); max-height: 360px; overflow-y: auto;">@Model.Payload</pre>
+        </div>
+    </div>
+
+    <!-- Attempt Timeline -->
+    <div class="card" style="border-radius: 4px;">
+        <div class="card-header">Attempt Timeline (@Model.Attempts.Count)</div>
+        <div class="card-body">
+            @if (!Model.Attempts.Any())
+            {
+                <p class="text-muted mb-0">No delivery attempts recorded yet.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @for (int i = 0; i < Model.Attempts.Count; i++)
+                    {
+                        var attempt = Model.Attempts[i];
+                        var statusText = attempt.StatusCode?.ToString() ?? "Timeout";
+                        var isOk = attempt.StatusCode is >= 200 and < 300;
+                        <div class="border p-3" style="border-radius: 4px;">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge border font-monospace" style="border-radius: 4px;">#@(@i + 1)</span>
+                                    <span class="badge @(isOk ? "bg-success" : "bg-danger") font-monospace" style="border-radius: 4px;">
+                                        @statusText
+                                    </span>
+                                    <span class="text-muted small font-monospace">@attempt.LatencyMs ms</span>
+                                </div>
+                                <time class="local-time text-muted small font-monospace" datetime="@attempt.AttemptedAt.ToString("O")">
+                                    @attempt.AttemptedAt.ToString("yyyy-MM-dd HH:mm:ss") UTC
+                                </time>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(attempt.ErrorMessage))
+                            {
+                                <div class="small text-danger mb-2">
+                                    <strong>Error:</strong> @attempt.ErrorMessage
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrEmpty(attempt.ResponseBody))
+                            {
+                                <pre class="mb-0 p-2 border font-monospace small"
+                                     style="border-radius: 4px; background-color: rgba(0, 0, 0, 0.25); max-height: 180px; overflow-y: auto;">@attempt.ResponseBody</pre>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+    @section Scripts {
+        <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
+        <script>
+            (function () {
+                const currentDeliveryId = @Model.DeliveryId;
+
+                const connection = new signalR.HubConnectionBuilder()
+                    .withUrl("/hubs/deliveries")
+                    .withAutomaticReconnect()
+                    .build();
+
+                connection.on("DeliveryUpdated", d => {
+                    if (d.deliveryId === currentDeliveryId) {
+                        location.reload();
+                    }
+                });
+
+                connection.start().catch(err => console.error("SignalR connection error:", err));
+
+                // Existing Replay handler (runs only when button is present)
+                const btn = document.getElementById("replayBtn");
+                if (btn) {
+                    const msgBox = document.getElementById("replayMessage");
+                    const tokenInput = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]');
+                    const token = tokenInput ? tokenInput.value : "";
+
+                    btn.addEventListener("click", async () => {
+                        const id = btn.dataset.id;
+                        btn.disabled = true;
+
+                        try {
+                            const response = await fetch(`/Deliveries/Replay/${id}`, {
+                                method: "POST",
+                                headers: { "RequestVerificationToken": token }
+                            });
+                            const data = await response.json();
+
+                            msgBox.classList.remove("d-none", "alert-success", "alert-danger");
+                            if (data.success) {
+                                msgBox.classList.add("alert-success");
+                                msgBox.textContent = "Delivery queued for replay. Waiting for live update...";
+                                btn.remove();
+                            } else {
+                                msgBox.classList.add("alert-danger");
+                                msgBox.textContent = "Could not replay this delivery.";
+                                btn.disabled = false;
+                            }
+                        } catch {
+                            msgBox.classList.remove("d-none", "alert-success", "alert-danger");
+                            msgBox.classList.add("alert-danger");
+                            msgBox.textContent = "Network error while replaying delivery.";
+                            btn.disabled = false;
+                        }
+                    });
+                }
+            })();
+        </script>
+    }
+
+
