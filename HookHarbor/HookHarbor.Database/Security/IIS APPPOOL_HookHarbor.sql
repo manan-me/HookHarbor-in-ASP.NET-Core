@@ -1,2 +1,0 @@
-﻿CREATE USER [IIS APPPOOL\HookHarbor] FOR LOGIN [IIS APPPOOL\HookHarbor];
-
