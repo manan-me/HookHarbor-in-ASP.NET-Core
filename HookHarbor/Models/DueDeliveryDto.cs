@@ -9,5 +9,8 @@
         public string Payload { get; set; } = string.Empty;
         public string Url { get; set; } = string.Empty;
         public string SigningSecret { get; set; } = string.Empty;
+
+        public string OwnerId { get; set; } = string.Empty;
+
     }
 }

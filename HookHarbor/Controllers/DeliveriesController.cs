@@ -6,7 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace HookHarbor.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = "ManageProjects")]
+
     public class DeliveriesController : Controller
     {
         private readonly IDeliveryRepository _deliveryRepo;

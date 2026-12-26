@@ -1,27 +1,14 @@
-﻿@model HookHarbor.Models.Project
-
-@{
-    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-    bool isEndpoints = string.Equals(currentController, "Endpoints", StringComparison.OrdinalIgnoreCase);
-    bool isApiKeys = string.Equals(currentController, "ApiKeys", StringComparison.OrdinalIgnoreCase);
+﻿@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string n) => string.Equals(ctrl, n, StringComparison.OrdinalIgnoreCase) ? "active" : "";
 }
-
-<div class="d-flex align-items-center gap-2">
-    <span class="small text-secondary me-1">
-        Project: <strong class="text-light">@Model.Name</strong>
-    </span>
-
-    <a asp-controller="Endpoints"
-       asp-action="Index"
-       asp-route-projectId="@Model.Id"
-       class="btn btn-sm @(isEndpoints ? "btn-light text-dark fw-semibold" : "btn-outline-secondary text-light")">
-        Endpoints
-    </a>
-
-    <a asp-controller="ApiKeys"
-       asp-action="Index"
-       asp-route-projectId="@Model.Id"
-       class="btn btn-sm @(isApiKeys ? "btn-light text-dark fw-semibold" : "btn-outline-secondary text-light")">
-        API Keys
-    </a>
+<div class="hh-subbar">
+    <div class="container d-flex align-items-center gap-3">
+        <span class="hh-subbar-label">Project</span>
+        <span class="hh-subbar-name">@Model.Name</span>
+        <a class="hh-subbar-change" asp-controller="Projects" asp-action="Index">Change</a>
+        <span class="hh-subbar-sep"></span>
+        <a class="hh-sublink @Active("Endpoints")" asp-controller="Endpoints" asp-action="Index" asp-route-projectId="@Model.Id">Endpoints</a>
+        <a class="hh-sublink @Active("ApiKeys")" asp-controller="ApiKeys" asp-action="Index" asp-route-projectId="@Model.Id">API Keys</a>
+    </div>
 </div>

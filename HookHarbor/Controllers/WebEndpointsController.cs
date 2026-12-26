@@ -8,7 +8,8 @@ using System.Security.Cryptography;
 namespace HookHarbor.Controllers
 {
 
-    [Authorize]
+    [Authorize(Policy = "ManageProjects")]
+
     public class EndpointsController : Controller
     {
         private readonly IProjectRepository _projects;

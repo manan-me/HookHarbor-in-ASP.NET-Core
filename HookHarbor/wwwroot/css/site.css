@@ -133,28 +133,90 @@ code, pre, .mono {
         color: #fff;
     }
 
-/* Navbar and footer */
-.site-nav {
-    background: var(--bg-surface);
-    border-bottom: 1px solid var(--border-seam);
+/* ===== Header / Navbar ===== */
+.hh-header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
 }
 
-    .site-nav .nav-link {
+.hh-nav {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-seam);
+    box-shadow: var(--specular-rail);
+    padding: 0;
+    min-height: 52px;
+}
+
+    .hh-nav .nav-link {
         color: var(--text-secondary);
-        transition: color 120ms var(--ease);
+        font-size: .875rem;
+        font-weight: 500;
+        padding: .95rem .75rem;
+        white-space: nowrap;
+        border-bottom: 2px solid transparent;
+        transition: color 120ms var(--ease), background-color 120ms var(--ease);
     }
 
-        .site-nav .nav-link:hover {
+        .hh-nav .nav-link:hover {
             color: var(--text-primary);
+            background: var(--bg-elevated);
         }
+
+        .hh-nav .nav-link.active {
+            color: var(--text-primary);
+            border-bottom-color: var(--accent-titanium);
+        }
+
+.hh-user {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-seam);
+    border-radius: 4px;
+    padding: .3rem .7rem;
+    font-size: .875rem;
+    white-space: nowrap;
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: border-color 120ms var(--ease), color 120ms var(--ease);
+}
+
+    .hh-user:hover, .hh-user[aria-expanded="true"] {
+        color: var(--text-primary);
+        border-color: var(--border-rail);
+    }
+
+.hh-nav .dropdown-menu {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-rail);
+    box-shadow: var(--specular-rail), 0 8px 24px -4px rgba(0, 0, 0, .5);
+    min-width: 11rem;
+    padding: .25rem;
+}
+
+.hh-nav .dropdown-item {
+    color: var(--text-secondary);
+    font-size: .875rem;
+    border-radius: 2px;
+}
+
+    .hh-nav .dropdown-item:hover, .hh-nav .dropdown-item:focus {
+        background: var(--bg-titanium-active);
+        color: var(--text-primary);
+    }
+
+.hh-nav .dropdown-divider {
+    border-color: var(--border-seam);
+}
 
 .navbar-toggler {
     border: 1px solid var(--border-rail);
 }
 
-.navbar-toggler-icon {
-    filter: invert(1);
-}
+    .navbar-toggler:focus {
+        box-shadow: var(--specular-rail);
+    }
 
 .brand-mark {
     display: inline-block;
@@ -165,6 +227,77 @@ code, pre, .mono {
     border-radius: 2px;
 }
 
+/* ===== Project sub-bar ===== */
+.hh-subbar {
+    background: var(--bg-canvas);
+    border-bottom: 1px solid var(--border-seam);
+    font-size: .8125rem;
+}
+
+    .hh-subbar .container {
+        min-height: 40px;
+        white-space: nowrap;
+    }
+
+.hh-subbar-label {
+    color: var(--text-muted);
+}
+
+.hh-subbar-name {
+    color: var(--text-primary);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.hh-subbar-change {
+    color: var(--text-muted);
+    text-decoration: none;
+}
+
+    .hh-subbar-change:hover {
+        color: var(--text-primary);
+    }
+
+.hh-subbar-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--border-seam);
+}
+
+.hh-sublink {
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: .6rem .5rem;
+    border-bottom: 2px solid transparent;
+    transition: color 120ms var(--ease);
+}
+
+    .hh-sublink:hover {
+        color: var(--text-primary);
+    }
+
+    .hh-sublink.active {
+        color: var(--text-primary);
+        border-bottom-color: var(--accent-titanium);
+    }
+
+@media (max-width: 991.98px) {
+    .hh-nav .nav-link {
+        border-bottom: 0;
+        padding: .6rem .75rem;
+    }
+
+        .hh-nav .nav-link.active {
+            background: var(--bg-titanium-active);
+        }
+
+    .hh-subbar .container {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+    }
+}
+
+/* Footer */
 .site-footer {
     background: var(--bg-surface);
     border-top: 1px solid var(--border-seam);
@@ -172,7 +305,6 @@ code, pre, .mono {
     font-size: .875rem;
 }
 
-/* Tables */
 /* Tables */
 .table {
     color: var(--text-primary);
@@ -200,6 +332,7 @@ code, pre, .mono {
 .text-secondary {
     color: var(--text-secondary) !important;
 }
+
 /* Home page */
 .hero-title {
     font-size: 2.75rem;
@@ -226,8 +359,6 @@ code, pre, .mono {
     .led.fault {
         background: var(--signal-fault);
     }
-
-
 
 /* Validation: use theme fault color, no red-on-red glow */
 .field-validation-error,
@@ -269,9 +400,6 @@ a {
         color: var(--accent-titanium);
     }
 
-
-
-
 /* Status toggle: plain text with hover outline */
 .toggle-btn {
     background: none;
@@ -282,7 +410,7 @@ a {
     color: var(--text-secondary);
     font: inherit;
     cursor: pointer;
-    transition: color 120ms cubic-bezier(0.22, 1, 0.36, 1), border-color 120ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: color 120ms var(--ease), border-color 120ms var(--ease);
 }
 
     .toggle-btn:hover {
@@ -295,10 +423,6 @@ a {
         border-color: var(--border-highlight);
     }
 
-
-
-
-
 /* Hero CTA: titanium button with brand-mark square */
 .btn-cta {
     display: inline-flex;
@@ -308,6 +432,7 @@ a {
 .hero-actions .btn {
     padding: 0.55rem 1.1rem;
 }
+
 .cta-mark {
     display: inline-block;
     width: 8px;
@@ -320,4 +445,10 @@ a {
 
 .btn-cta:hover .cta-mark {
     transform: translateX(2px);
+}
+
+/* Live row flash (SignalR) */
+tr.row-flash {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    transition: background-color 140ms ease-out;
 }

@@ -1,23 +1,71 @@
-﻿<nav class="navbar navbar-expand-md site-nav">
-    <div class="container">
-        <a class="navbar-brand brand text-white" asp-area="" asp-controller="Home" asp-action="Index">
-            <span class="brand-mark"></span>HookHarbor
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="nav">
-            <ul class="navbar-nav ms-auto align-items-md-center gap-md-2">
-                <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
-               
-            
+﻿@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(params string[] names) =>
+        names.Contains(ctrl, StringComparer.OrdinalIgnoreCase) ? "active" : "";
+    var isAuth = User.Identity?.IsAuthenticated == true;
 
-                <partial name="_AuthLinks" />
-                <a class="nav-link" asp-controller="Docs" asp-action="Index">API Docs</a>
+    var isAdmin = User.IsInRole("Admin");
+    var isDev = isAuth && User.HasClaim("permission", "ManageProjects");
+}
+<header class="hh-header">
+    <nav class="navbar navbar-expand-lg hh-nav" data-bs-theme="dark">
+        <div class="container">
+            <a class="navbar-brand brand text-white" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark"></span>HookHarbor
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
+            <div class="collapse navbar-collapse" id="nav">
+                <ul class="navbar-nav me-auto">
+                    @if (isDev)
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("Dashboard")" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Projects")" asp-controller="Projects" asp-action="Index">Projects</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Logs")" asp-controller="Logs" asp-action="Index">Delivery Logs</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Deliveries")" asp-controller="Deliveries" asp-action="Failed">Failed List</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("TestReceiver")" asp-controller="TestReceiver" asp-action="Index">Test Receiver</a></li>
+                    }
+                    <li class="nav-item"><a class="nav-link @Active("Docs")" asp-controller="Docs" asp-action="Index">API Docs</a></li>
+                </ul>
 
-            </ul>
-
+                <ul class="navbar-nav align-items-lg-center">
+                    @if (isAuth)
+                    {
+                        <li class="nav-item dropdown">
+                            <button class="hh-user dropdown-toggle font-monospace" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                @User.Identity!.Name
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if (isAdmin)
+                                {
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Admin" asp-action="Index">Admin Panel</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
+                                <li>
+                                    <form asp-area="Identity" asp-page="/Account/Logout"
+                                          asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                                        <button type="submit" class="dropdown-item">Log out</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Log in</a></li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary btn-sm ms-lg-2" asp-area="Identity" asp-page="/Account/Register">Create account</a>
+                        </li>
+                    }
+                </ul>
+            </div>
         </div>
-    </div>
-</nav>
+    </nav>
+
+    @if (isDev)
+    {
+        @await Component.InvokeAsync("CurrentProject")
+    }
+</header>

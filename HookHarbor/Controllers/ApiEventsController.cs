@@ -25,6 +25,9 @@ namespace HookHarbor.Controllers
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] EventRequest? request)
         {
+
+
+
             // 1. API key -> 401
             string? key = Request.Headers["X-Api-Key"].FirstOrDefault();
             if (string.IsNullOrWhiteSpace(key))

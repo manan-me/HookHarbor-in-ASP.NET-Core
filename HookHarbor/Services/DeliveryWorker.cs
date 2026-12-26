@@ -2,6 +2,9 @@
 using System.Text;
 using HookHarbor.Models;
 using HookHarbor.Repositories;
+using HookHarbor.Hubs;
+using Microsoft.AspNetCore.SignalR;
+
 
 namespace HookHarbor.Services
 {
@@ -9,17 +12,21 @@ namespace HookHarbor.Services
     {
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IHubContext<DeliveryHub> _hub;
         private readonly ILogger<DeliveryWorker> _logger;
 
         public DeliveryWorker(
             IServiceScopeFactory scopeFactory,
             IHttpClientFactory httpClientFactory,
+            IHubContext<DeliveryHub> hub,
             ILogger<DeliveryWorker> logger)
         {
             _scopeFactory = scopeFactory;
             _httpClientFactory = httpClientFactory;
+            _hub = hub;
             _logger = logger;
         }
+
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
@@ -137,7 +144,32 @@ namespace HookHarbor.Services
                 nextRetryAt = DateTime.UtcNow.Add(RetryPolicy.GetDelay(newAttemptCount));
             }
 
+
+
+
+
+
+
+
+
             await deliveryRepo.RecordAttemptAsync(attempt, newStatus, newAttemptCount, nextRetryAt);
+
+            try
+            {
+                await _hub.Clients.User(item.OwnerId).SendAsync("DeliveryUpdated", new
+                {
+                    deliveryId = item.DeliveryId,
+                    status = newStatus,
+                    attemptCount = newAttemptCount,
+                    lastStatusCode = attempt.StatusCode,
+                    latencyMs = attempt.LatencyMs
+                }, stoppingToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "SignalR notification failed for DeliveryId {DeliveryId}", item.DeliveryId);
+            }
+
 
         }
     }

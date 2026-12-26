@@ -3,6 +3,8 @@ using HookHarbor.Models;
 using HookHarbor.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using HookHarbor.Middleware;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +22,14 @@ builder.Services.AddHostedService<HookHarbor.Services.DeliveryWorker>();
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<HookHarbor.Services.DashboardService>();
+builder.Services.AddSignalR();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", p => p.RequireRole("Admin"));
+    options.AddPolicy("ManageProjects", p => p.RequireClaim("permission", "ManageProjects"));
+});
+
 
 
 builder.Services.AddDistributedMemoryCache();
@@ -86,6 +96,10 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
+
+app.UseMiddleware<ApiExceptionMiddleware>();
+
+
 app.UseRouting();
 
 app.UseAuthentication();
@@ -104,6 +118,9 @@ app.MapControllerRoute(
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.MapHub<HookHarbor.Hubs.DeliveryHub>("/hubs/deliveries");
+
 
 app.MapRazorPages();
 

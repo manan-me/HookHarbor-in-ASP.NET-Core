@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace HookHarbor.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = "ManageProjects")]
+
     public class TestReceiverController : Controller
     {
         private readonly TestReceiverState _state;

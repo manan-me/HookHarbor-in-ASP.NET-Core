@@ -7,7 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace HookHarbor.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = "ManageProjects")]
+
     public class ApiKeysController : Controller
     {
         private readonly IApiKeyRepository _apiKeys;

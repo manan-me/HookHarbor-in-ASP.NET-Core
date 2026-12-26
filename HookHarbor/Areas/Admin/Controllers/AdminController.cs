@@ -9,8 +9,10 @@ using HookHarbor.Repositories; // IProjectRepository jis namespace mein hai
 
 namespace HookHarbor.Areas.Admin.Controllers
 {
+   
     [Area("Admin")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "AdminOnly")]
+
     public class AdminController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;

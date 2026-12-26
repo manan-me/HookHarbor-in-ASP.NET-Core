@@ -17,25 +17,28 @@ namespace HookHarbor.Repositories
         public async Task<IEnumerable<DueDeliveryDto>> GetDueDeliveriesAsync(int limit = 10)
         {
             const string sql = @"
-                SELECT TOP (@Limit)
-                    d.Id AS DeliveryId,
-                    d.EventId,
-                    d.EndpointId,
-                    d.AttemptCount,
-                    e.Payload,
-                    ep.Url,
-                    ep.SigningSecret
-                FROM Deliveries d
-                INNER JOIN Events e ON e.Id = d.EventId
-                INNER JOIN Endpoints ep ON ep.Id = d.EndpointId
-                WHERE d.Status = 'Pending'
-                  AND ep.IsEnabled = 1
-                  AND (d.NextRetryAt IS NULL OR d.NextRetryAt <= GETUTCDATE())
-                ORDER BY d.CreatedAt ASC;";
+        SELECT TOP (@Limit)
+            d.Id AS DeliveryId,
+            d.EventId,
+            d.EndpointId,
+            d.AttemptCount,
+            e.Payload,
+            ep.Url,
+            ep.SigningSecret,
+            p.UserId AS OwnerId
+        FROM Deliveries d
+        INNER JOIN Events e ON e.Id = d.EventId
+        INNER JOIN Endpoints ep ON ep.Id = d.EndpointId
+        INNER JOIN Projects p ON p.Id = ep.ProjectId
+        WHERE d.Status = 'Pending'
+          AND ep.IsEnabled = 1
+          AND (d.NextRetryAt IS NULL OR d.NextRetryAt <= GETUTCDATE())
+        ORDER BY d.CreatedAt ASC;";
 
             using var connection = new SqlConnection(_connectionString);
             return await connection.QueryAsync<DueDeliveryDto>(sql, new { Limit = limit });
         }
+
 
         public async Task RecordAttemptAsync(
             DeliveryAttempt attempt,

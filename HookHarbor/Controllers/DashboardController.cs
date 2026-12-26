@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace HookHarbor.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = "ManageProjects")]
+
     public class DashboardController : Controller
     {
         private readonly DashboardService _dashboardService;
